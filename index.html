@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#07111d"/>
+<title>PhysioMate</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#07111d;color:#ddeeff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+input[type=range]{-webkit-appearance:none;height:6px;border-radius:3px;background:#1a3045;outline:none;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#00c9b1;cursor:pointer;border:2px solid #07111d}
+input[type=date]{color-scheme:dark}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#1a3045;border-radius:2px}
+.hidden{display:none!important}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fade{animation:up .2s ease forwards}
+#app{max-width:540px;margin:0 auto}
+.header{background:#0d1e2e;border-bottom:1px solid #1a3045;padding:13px 15px 10px;position:sticky;top:0;z-index:10}
+.hrow{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.logo{width:37px;height:37px;border-radius:10px;background:linear-gradient(135deg,#00c9b1,#007a8a);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.htitle{font-weight:800;font-size:16px;letter-spacing:-.3px}
+.hsub{font-size:11px;color:#5a8a9a}
+.hright{text-align:right}
+.rlabel{font-size:10px;color:#5a8a9a;text-transform:uppercase;letter-spacing:.5px}
+.rval{font-size:21px;font-weight:900;line-height:1}
+.tabs{display:flex;gap:4px;background:#07111d;border-radius:10px;padding:3px}
+.tab{flex:1;padding:9px 2px;border-radius:8px;border:none;font-size:12px;font-weight:500;background:transparent;color:#5a8a9a;transition:all .15s}
+.tab.active{font-weight:700;background:#00c9b1;color:#07111d}
+.content{padding:13px 14px 32px}
+.panel{display:none;flex-direction:column;gap:11px}
+.panel.active{display:flex}
+.card{background:#0d1e2e;border-radius:14px;padding:15px;border:1px solid #1a3045}
+.clabel{font-size:11px;color:#5a8a9a;text-transform:uppercase;letter-spacing:1px;margin-bottom:11px}
+.sliderrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.painnum{font-size:36px;font-weight:900;min-width:52px;line-height:1}
+.painsub{font-size:13px;color:#5a8a9a;font-weight:400}
+.painmsg{font-size:12px;padding:8px 10px;border-radius:8px;background:#07111d;color:#5a8a9a;margin-bottom:11px}
+.logbtn{width:100%;padding:11px;border-radius:9px;border:none;font-size:13px;font-weight:700;transition:background .2s}
+.logbtn.ready{background:#00c9b1;color:#07111d}
+.logbtn.done{background:#1a3045;color:#5a8a9a;cursor:not-allowed}
+.bartrack{background:#07111d;border-radius:20px;height:12px;overflow:hidden;margin-bottom:8px}
+.barfill{height:100%;border-radius:20px;transition:width .6s ease}
+.barrow{display:flex;justify-content:space-between;align-items:center}
+.barmsg{font-size:13px;font-weight:700}
+.barpct{font-size:12px;color:#5a8a9a;flex-shrink:0;margin-left:8px}
+.barsub{font-size:11px;color:#5a8a9a;margin-top:6px}
+.sessionrow{display:flex;justify-content:space-between;align-items:center}
+.sessiondays{font-size:21px;font-weight:900}
+.sessionsub{font-size:12px;color:#5a8a9a}
+.clearbtn{font-size:11px;color:#5a8a9a;background:transparent;border:1px solid #1a3045;border-radius:6px;padding:5px 9px}
+.dateinput{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #1a3045;background:#07111d;color:#ddeeff;font-size:14px;outline:none}
+.sessiontip{font-size:11px;color:#5a8a9a;margin-top:9px;padding:7px 9px;background:#07111d;border-radius:7px}
+.exrow{display:flex;justify-content:space-between;align-items:center}
+.excount{font-size:15px;font-weight:700;margin-top:-8px}
+.gobtn{padding:9px 14px;border-radius:8px;border:1px solid #00c9b1;background:transparent;color:#00c9b1;font-size:13px;font-weight:700;flex-shrink:0}
+.exitem{margin-bottom:8px}
+.excard{display:flex;align-items:center;gap:11px;padding:12px 11px;border-radius:10px;border:1px solid #1a3045;background:#07111d;cursor:pointer;transition:all .15s;user-select:none}
+.excard.done{background:#00c9b115;border-color:#00c9b1}
+.excheck{width:25px;height:25px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid #1a3045;background:transparent;color:transparent;font-size:12px;font-weight:800;transition:all .15s}
+.excheck.done{border-color:#00c9b1;background:#00c9b1;color:#07111d}
+.extitle{font-size:14px;font-weight:600;color:#ddeeff}
+.extitle.done{color:#00c9b1}
+.exsets{font-size:12px;color:#5a8a9a}
+.extoggle{font-size:11px;color:#5a8a9a;padding:4px 8px;border:1px solid #1a3045;border-radius:6px;background:transparent;flex-shrink:0}
+.extip{background:#07111d;border-radius:0 0 10px 10px;padding:11px 13px;margin-top:-4px;border:1px solid #1a3045;border-top:none;font-size:13px;color:#5a8a9a;line-height:1.55}
+.rulerow{display:flex;gap:10px;margin-bottom:9px;align-items:flex-start}
+.ruleicon{font-size:14px;flex-shrink:0}
+.ruletext{font-size:13px;line-height:1.4}
+.phaserow{display:flex;gap:11px;margin-bottom:10px;align-items:center}
+.phasedot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.phasetext{flex:1;font-size:13px}
+.phasebadge{font-size:10px;background:#00c9b115;color:#00c9b1;padding:2px 8px;border-radius:20px;font-weight:700;border:1px solid #00c9b1;flex-shrink:0}
+svg.chart{display:block;overflow:visible;width:100%}
+.chatpanel{display:none;flex-direction:column}
+.chatpanel.active{display:flex}
+.chatmsgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
+.msgrow{display:flex;align-items:flex-end;gap:7px}
+.msgrow.user{justify-content:flex-end}
+.avatar{width:25px;height:25px;border-radius:50%;background:linear-gradient(135deg,#00c9b1,#007a8a);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.bubble{max-width:83%;padding:11px 13px;line-height:1.55;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.bubble.ai{border-radius:4px 14px 14px 14px;background:#0d1e2e;color:#ddeeff;border:1px solid #1a3045}
+.bubble.user{border-radius:14px 14px 4px 14px;background:#00c9b1;color:#07111d}
+.quickrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.quickrow::-webkit-scrollbar{display:none}
+.qbtn{flex-shrink:0;padding:6px 10px;border-radius:20px;border:1px solid #1a3045;background:#0d1e2e;color:#5a8a9a;font-size:11px;white-space:nowrap}
+.inputrow{display:flex;gap:7px;border-top:1px solid #1a3045;padding-top:9px}
+.msginput{flex:1;padding:12px 13px;border-radius:10px;border:1px solid #1a3045;background:#0d1e2e;color:#ddeeff;font-size:14px;outline:none}
+.sendbtn{padding:12px 15px;border-radius:10px;border:none;font-size:18px;font-weight:800;transition:all .15s;flex-shrink:0}
+.sendbtn.on{background:#00c9b1;color:#07111d;cursor:pointer}
+.sendbtn.off{background:#1a3045;color:#5a8a9a;cursor:not-allowed}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#0d1e2e;border:1px solid #1a3045;border-radius:16px;padding:22px;width:100%;max-width:340px}
+.modal h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.modal p{font-size:13px;color:#5a8a9a;line-height:1.6;margin-bottom:14px}
+.modal a{color:#00c9b1;text-decoration:none}
+.modal strong{color:#ddeeff}
+.keyinput{width:100%;padding:11px 13px;border-radius:9px;border:1px solid #1a3045;background:#07111d;color:#ddeeff;font-size:14px;outline:none;margin-bottom:12px}
+.modalbtns{display:flex;gap:8px}
+.cancelbtn{flex:1;padding:11px;border-radius:9px;border:1px solid #1a3045;background:transparent;color:#5a8a9a;font-size:13px}
+.savebtn{flex:2;padding:11px;border-radius:9px;border:none;background:#00c9b1;color:#07111d;font-weight:700;font-size:13px}
+.freebadge{display:inline-block;background:#2ecc7122;color:#2ecc71;border:1px solid #2ecc71;border-radius:20px;font-size:11px;font-weight:700;padding:2px 9px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="hrow">
+      <div class="logo">🎾</div>
+      <div style="flex:1">
+        <div class="htitle">PhysioMate</div>
+        <div class="hsub">Tennis Elbow · Padel Return</div>
+      </div>
+      <button onclick="showKeyModal()" style="background:transparent;border:1px solid #1a3045;border-radius:8px;padding:5px 8px;color:#5a8a9a;font-size:13px;margin-right:6px">⚙️</button>
+      <div class="hright">
+        <div class="rlabel">Readiness</div>
+        <div class="rval" id="readyPct" style="color:#ff8c42">0%</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+      <button class="tab" onclick="switchTab('exercise',this)">💪 Exercises</button>
+      <button class="tab" onclick="switchTab('chat',this)">🤖 Ask Physio</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <div id="panel-dashboard" class="panel active">
+      <div class="card fade">
+        <div class="clabel">Log Today's Pain</div>
+        <div class="sliderrow">
+          <div class="painnum" id="painNum" style="color:#00c9b1">3<span class="painsub">/10</span></div>
+          <input type="range" id="painSlider" min="0" max="10" value="3" oninput="updatePain(this.value)"/>
+        </div>
+        <div class="painmsg" id="painMsg">🟡 Mild — proceed carefully</div>
+        <button class="logbtn ready" id="logBtn" onclick="logPain()">Log Pain Level</button>
+      </div>
+
+      <div class="card fade" id="chartCard" style="display:none">
+        <div class="clabel" id="chartLabel">Pain Trend</div>
+        <svg class="chart" id="painChart" viewBox="0 0 320 100"></svg>
+      </div>
+      <div class="card fade" id="noChartCard">
+        <div style="text-align:center;color:#5a8a9a;font-size:13px;padding:8px 0">📈 Pain trend appears after your first log</div>
+      </div>
+
+      <div class="card fade">
+        <div class="clabel">Padel Return Readiness</div>
+        <div class="bartrack"><div class="barfill" id="barFill" style="width:0%;background:#ff4757"></div></div>
+        <div class="barrow">
+          <div class="barmsg" id="barMsg" style="color:#ff4757">🛑 Rest and recover first</div>
+          <div class="barpct" id="barPct">0% / 80%</div>
+        </div>
+        <div class="barsub">Based on avg pain last 7 days · Target: 80%+</div>
+      </div>
+
+      <div class="card fade">
+        <div class="clabel">Next Physio Session</div>
+        <div id="sessionSet"><input type="date" class="dateinput" onchange="saveSession(this.value)"/></div>
+        <div id="sessionShow" style="display:none">
+          <div class="sessionrow">
+            <div>
+              <div class="sessiondays" id="sessionDays" style="color:#00c9b1">-</div>
+              <div class="sessionsub" id="sessionDate">-</div>
+            </div>
+            <button class="clearbtn" onclick="clearSession()">✕ Clear</button>
+          </div>
+        </div>
+        <div class="sessiontip">💡 Space sessions 5–7 days apart for tissue recovery</div>
+      </div>
+
+      <div class="card fade">
+        <div class="exrow">
+          <div>
+            <div class="clabel" style="margin-bottom:0">Today's Exercises</div>
+            <div class="excount" id="exSummary" style="color:#ddeeff">0 / 3 completed</div>
+          </div>
+          <button class="gobtn" onclick="switchTab('exercise',document.querySelectorAll('.tab')[1])">Go →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE -->
+    <div id="panel-exercise" class="panel">
+      <div class="card fade">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+          <div class="clabel" style="margin-bottom:0">Today's Programme</div>
+          <div style="font-size:13px;font-weight:700;color:#5a8a9a" id="exDoneLabel">0/3 done</div>
+        </div>
+        <div id="exList"></div>
+      </div>
+      <div class="card fade">
+        <div class="clabel">Protocol Rules</div>
+        <div class="rulerow"><span class="ruleicon">🚫</span><span class="ruletext" style="color:#ff4757">No palm-up loaded exercises — supinator not cleared yet</span></div>
+        <div class="rulerow"><span class="ruleicon">🎾</span><span class="ruletext" style="color:#ff4757">No padel until readiness hits 80%+</span></div>
+        <div class="rulerow"><span class="ruleicon">⚡</span><span class="ruletext" style="color:#ff8c42">Exercise pain max 4/10 — above that, stop</span></div>
+        <div class="rulerow"><span class="ruleicon">📈</span><span class="ruletext" style="color:#00c9b1">Progress theraband resistance every 2 weeks</span></div>
+        <div class="rulerow"><span class="ruleicon">😴</span><span class="ruletext" style="color:#00c9b1">24hr soreness = normal. Sharp pain during = stop</span></div>
+        <div class="rulerow"><span class="ruleicon">🔁</span><span class="ruletext" style="color:#5a8a9a">Daily, 6 days/week. Consistency beats intensity</span></div>
+      </div>
+      <div class="card fade">
+        <div class="clabel">Rehab Phases</div>
+        <div class="phaserow"><div class="phasedot" style="background:#00c9b1"></div><div class="phasetext"><span style="font-weight:600;color:#00c9b1">Week 1–2</span><span style="color:#5a8a9a"> — Isometrics only + physio sessions</span></div><div class="phasebadge">Current</div></div>
+        <div class="phaserow"><div class="phasedot" style="background:#5a8a9a"></div><div class="phasetext"><span style="font-weight:600;color:#5a8a9a">Week 3–4</span><span style="color:#5a8a9a"> — Tyler Twist, theraband, supinator check</span></div></div>
+        <div class="phaserow"><div class="phasedot" style="background:#5a8a9a"></div><div class="phasetext"><span style="font-weight:600;color:#5a8a9a">Week 5–6</span><span style="color:#5a8a9a"> — Progress resistance + shadow swings</span></div></div>
+        <div class="phaserow"><div class="phasedot" style="background:#5a8a9a"></div><div class="phasetext"><span style="font-weight:600;color:#5a8a9a">Week 7–8</span><span style="color:#5a8a9a"> — Light wall practice if readiness 80%+</span></div></div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div id="panel-chat" class="panel" style="height:calc(100vh - 188px)">
+      <div class="chatmsgs" id="chatMsgs"></div>
+      <div class="quickrow" id="quickBtns"></div>
+      <div class="inputrow">
+        <input type="text" class="msginput" id="chatInput" placeholder="Add free Gemini key via ⚙️ to enable chat" onkeydown="if(event.key==='Enter')sendMsg()"/>
+        <button class="sendbtn off" id="sendBtn" onclick="sendMsg()">→</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Key Modal -->
+<div class="overlay hidden" id="keyModal">
+  <div class="modal">
+    <h3>🤖 Gemini API Key</h3>
+    <div class="freebadge">✓ Completely Free — No Card Needed</div>
+    <p>
+      <strong>3 steps to get your free key:</strong><br><br>
+      1. Go to <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a><br>
+      2. Sign in with your Google account<br>
+      3. Click <strong>"Get API Key"</strong> → Create → Copy
+    </p>
+    <input type="password" class="keyinput" id="keyInput" placeholder="AIza..."/>
+    <div class="modalbtns">
+      <button class="cancelbtn" onclick="hideKeyModal()">Cancel</button>
+      <button class="savebtn" onclick="doSaveKey()">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const S = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k,v) => { try { localStorage.setItem(k,v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} }
+};
+
+const TODAY = new Date().toISOString().split('T')[0];
+const EX = [
+  { id:'iso_w', icon:'💪', label:'Wrist Extension Isometric', sets:'3 × 45s hold',
+    tip:'Forearm on table, palm down, hand off edge. Push upward against your other hand. Pure hold — no movement.' },
+  { id:'iso_g', icon:'✊', label:'Grip Isometric (rolled towel)', sets:'3 × 30s hold',
+    tip:'Squeeze a rolled towel firmly. Hold 30 seconds, release slowly. Rest 30s between sets.' },
+  { id:'tyler', icon:'🔄', label:'Tyler Twist — Theraband', sets:'3 × 15 reps',
+    tip:'Arms out, coil band with good hand. Slowly uncoil with affected hand over 3–4 seconds. Reset with good hand. PALM DOWN only — no supination.' }
+];
+const QUICK = ['Pain flared up 🔴','Can I play padel?','Exercise hurts','Next session timing','Supinator question'];
+const SYS = `You are PhysioMate, a specialist physio AI for Amjad in Karachi, Pakistan.
+Conditions: Tennis elbow (right arm, from padel). Suspected supinator/radial tunnel involvement. Pain worse palm-up. Plantar fasciitis (no running).
+Treatment: IASTM, cupping, dry needling at physio (4500 PKR/session). Home: wrist isometrics, grip isometrics, Tyler Twist.
+Sport: Padel on hold 6-8 weeks. Early rehab, 2 sessions done, improving.
+Rules: NO palm-up loaded exercises. NO padel yet. NO running. Max exercise pain 4/10.
+Style: Direct, concise, plain English, short mobile-friendly responses. Flag urgent physio needs.`;
+
+let painLogs = [];
+let exDone = {};
+let msgs = [];
+let apiKey = '';
+let expandedEx = null;
+let loading = false;
+
+(function init() {
+  try { const v = S.get('pm-logs'); if (v) painLogs = JSON.parse(v); } catch {}
+  try { const v = S.get('pm-ex-'+TODAY); if (v) exDone = JSON.parse(v); } catch {}
+  try { const v = S.get('pm-session'); if (v) restoreSession(v); } catch {}
+  try { const v = S.get('pm-key'); if (v) { apiKey = v; document.getElementById('chatInput').placeholder = 'Ask anything about your rehab...'; } } catch {}
+  addMsg('assistant', 'Hi Amjad! I\'m PhysioMate — your tennis elbow and padel return companion.\n\nTap ⚙️ to add your free Gemini API key (no credit card needed). Everything else works right now.');
+  renderExList(); renderQuickBtns(); updatePain(3); updateReadiness(); updateChart(); updateExSummary();
+  if (painLogs.some(l => l.date === TODAY)) markLogged();
+})();
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'chat') scrollChat();
+}
+
+function updatePain(v) {
+  v = Number(v);
+  const col = v<=3?'#00c9b1':v<=6?'#ff8c42':'#ff4757';
+  document.getElementById('painNum').style.color = col;
+  document.getElementById('painNum').innerHTML = v + '<span class="painsub">/10</span>';
+  const m = document.getElementById('painMsg');
+  if (v<=2) m.textContent = '✅ Low — all exercises safe';
+  else if (v<=4) m.textContent = '🟡 Mild — proceed carefully';
+  else if (v<=6) m.textContent = '🟠 Moderate — isometrics only today';
+  else m.textContent = '🔴 High — rest today. Consider calling your physio';
+}
+
+function logPain() {
+  const v = Number(document.getElementById('painSlider').value);
+  painLogs = painLogs.filter(l => l.date !== TODAY);
+  painLogs.push({ date: TODAY, level: v });
+  painLogs.sort((a,b) => a.date.localeCompare(b.date));
+  if (painLogs.length > 21) painLogs = painLogs.slice(-21);
+  S.set('pm-logs', JSON.stringify(painLogs));
+  markLogged(); updateReadiness(); updateChart();
+}
+
+function markLogged() {
+  const btn = document.getElementById('logBtn');
+  btn.textContent = '✓ Logged Today';
+  btn.className = 'logbtn done';
+  btn.onclick = null;
+}
+
+function updateReadiness() {
+  const r7 = painLogs.slice(-7);
+  const avg = r7.length ? r7.reduce((s,l)=>s+l.level,0)/r7.length : 5;
+  const pct = Math.max(0, Math.min(100, Math.round((1-avg/10)*100)));
+  const col = pct>=70?'#00c9b1':pct>=40?'#ff8c42':'#ff4757';
+  document.getElementById('readyPct').textContent = pct+'%';
+  document.getElementById('readyPct').style.color = col;
+  document.getElementById('barFill').style.width = pct+'%';
+  document.getElementById('barFill').style.background = 'linear-gradient(90deg,'+col+'88,'+col+')';
+  document.getElementById('barPct').textContent = pct+'% / 80%';
+  const bm = document.getElementById('barMsg');
+  bm.style.color = col;
+  if (pct>=80) bm.textContent = '🎾 Cleared for light wall practice!';
+  else if (pct>=60) bm.textContent = '⏳ Getting close — keep going';
+  else if (pct>=40) bm.textContent = '🔄 Keep at the programme';
+  else bm.textContent = '🛑 Rest and recover first';
+}
+
+function updateChart() {
+  const data = painLogs.slice(-10).map(l => ({ d: l.date.slice(5), p: l.level }));
+  if (!data.length) {
+    document.getElementById('chartCard').style.display = 'none';
+    document.getElementById('noChartCard').style.display = 'block';
+    return;
+  }
+  document.getElementById('chartCard').style.display = 'block';
+  document.getElementById('noChartCard').style.display = 'none';
+  document.getElementById('chartLabel').textContent = 'Pain Trend — Last '+data.length+' entries';
+  const W=320,H=100,pl=28,pr=8,pt=8,pb=24;
+  const iW=W-pl-pr,iH=H-pt-pb,n=data.length;
+  const pts = data.map((d,i) => ({ x:pl+(n>1?i*(iW/(n-1)):iW/2), y:pt+iH-(d.p/10)*iH, d }));
+  const path = pts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+  const fill = path+' L'+pts[n-1].x.toFixed(1)+','+(pt+iH)+' L'+pts[0].x.toFixed(1)+','+(pt+iH)+' Z';
+  const yLines = [0,2,4,6,8,10].map(v=>{
+    const y=pt+iH-(v/10)*iH;
+    return '<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#1a3045" stroke-dasharray="3,3"/>'
+          +'<text x="'+(pl-4)+'" y="'+(y+4)+'" font-size="8" fill="#5a8a9a" text-anchor="end">'+v+'</text>';
+  }).join('');
+  const dots = pts.map((p,i)=>
+    '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.5" fill="#00c9b1" stroke="#07111d" stroke-width="1"/>'
+    +(i%2===0?'<text x="'+p.x.toFixed(1)+'" y="'+(H-4)+'" font-size="8" fill="#5a8a9a" text-anchor="middle">'+p.d.d+'</text>':'')
+  ).join('');
+  document.getElementById('painChart').innerHTML =
+    '<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00c9b1" stop-opacity="0.25"/><stop offset="100%" stop-color="#00c9b1" stop-opacity="0"/></linearGradient></defs>'
+    +yLines+'<path d="'+fill+'" fill="url(#gr)"/>'
+    +'<path d="'+path+'" fill="none" stroke="#00c9b1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+dots;
+}
+
+function saveSession(d) { if(!d)return; S.set('pm-session',d); restoreSession(d); }
+function restoreSession(d) {
+  const days = Math.ceil((new Date(d)-new Date())/86400000);
+  const col = days<=0?'#2ecc71':days<=2?'#ff8c42':'#00c9b1';
+  document.getElementById('sessionDays').textContent = days<=0?'Today!':days===1?'Tomorrow':'In '+days+' days';
+  document.getElementById('sessionDays').style.color = col;
+  document.getElementById('sessionDate').textContent = new Date(d+'T00:00:00').toLocaleDateString('en-PK',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('sessionSet').style.display = 'none';
+  document.getElementById('sessionShow').style.display = 'block';
+}
+function clearSession() {
+  S.del('pm-session');
+  document.getElementById('sessionSet').style.display = 'block';
+  document.getElementById('sessionShow').style.display = 'none';
+}
+
+function renderExList() {
+  document.getElementById('exList').innerHTML = EX.map(ex => {
+    const done = !!exDone[ex.id];
+    return '<div class="exitem" id="ei-'+ex.id+'">'
+      +'<div class="excard'+(done?' done':'')+'" onclick="toggleEx(\''+ex.id+'\')">'
+      +'<div class="excheck'+(done?' done':'')+'">✓</div>'
+      +'<div style="flex:1"><div class="extitle'+(done?' done':'')+'">'+ex.icon+' '+ex.label+'</div>'
+      +'<div class="exsets">'+ex.sets+'</div></div>'
+      +'<button class="extoggle" onclick="event.stopPropagation();toggleTip(\''+ex.id+'\')" id="tipbtn-'+ex.id+'">▼</button>'
+      +'</div><div class="extip hidden" id="tip-'+ex.id+'">'+ex.tip+'</div></div>';
+  }).join('');
+}
+function toggleEx(id) {
+  exDone[id] = !exDone[id];
+  S.set('pm-ex-'+TODAY, JSON.stringify(exDone));
+  renderExList(); updateExSummary();
+}
+function toggleTip(id) {
+  const t = document.getElementById('tip-'+id);
+  const b = document.getElementById('tipbtn-'+id);
+  t.classList.toggle('hidden');
+  b.textContent = t.classList.contains('hidden') ? '▼' : '▲';
+}
+function updateExSummary() {
+  const done = EX.filter(e => exDone[e.id]).length;
+  const col = done===EX.length?'#00c9b1':'#ddeeff';
+  const txt = done===EX.length?'✅ All done!':done+' / '+EX.length+' completed';
+  document.getElementById('exSummary').textContent = txt;
+  document.getElementById('exSummary').style.color = col;
+  document.getElementById('exDoneLabel').textContent = done+'/'+EX.length+' done';
+  document.getElementById('exDoneLabel').style.color = done===EX.length?'#00c9b1':'#5a8a9a';
+}
+
+function addMsg(role, text) {
+  msgs.push({ role, text });
+  const el = document.getElementById('chatMsgs');
+  const row = document.createElement('div');
+  row.className = 'msgrow'+(role==='user'?' user':'');
+  if (role==='assistant') { const av=document.createElement('div'); av.className='avatar'; av.textContent='🤖'; row.appendChild(av); }
+  const bub = document.createElement('div');
+  bub.className = 'bubble '+(role==='user'?'user':'ai');
+  bub.textContent = text;
+  row.appendChild(bub);
+  el.appendChild(row);
+  scrollChat();
+}
+function scrollChat() {
+  const el = document.getElementById('chatMsgs');
+  setTimeout(() => el.scrollTop = el.scrollHeight, 50);
+}
+function renderQuickBtns() {
+  document.getElementById('quickBtns').innerHTML = QUICK.map(q =>
+    '<button class="qbtn" onclick="setInput(\''+q+'\')">'+q+'</button>'
+  ).join('');
+}
+function setInput(v) {
+  document.getElementById('chatInput').value = v;
+  document.getElementById('sendBtn').className = 'sendbtn on';
+}
+
+// ── Gemini API ────────────────────────────────────────────
+async function sendMsg() {
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim();
+  if (!txt || loading) return;
+  if (!apiKey) { showKeyModal(); return; }
+  inp.value = '';
+  document.getElementById('sendBtn').className = 'sendbtn off';
+  addMsg('user', txt);
+  loading = true;
+  const el = document.getElementById('chatMsgs');
+  const loadRow = document.createElement('div');
+  loadRow.className = 'msgrow'; loadRow.id = 'loadRow';
+  loadRow.innerHTML = '<div class="avatar">🤖</div><div class="bubble ai" style="animation:pulse 1s infinite">Thinking...</div>';
+  el.appendChild(loadRow); scrollChat();
+  try {
+    // Build Gemini contents from history
+    const contents = msgs.map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.text }]
+    }));
+    const body = {
+      system_instruction: { parts: [{ text: SYS }] },
+      contents: contents,
+      generationConfig: { maxOutputTokens: 600, temperature: 0.7 }
+    };
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + apiKey;
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    document.getElementById('loadRow') && document.getElementById('loadRow').remove();
+    if (d.error) throw new Error(d.error.message);
+    const reply = d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0].text;
+    addMsg('assistant', reply || 'No response.');
+  } catch(e) {
+    document.getElementById('loadRow') && document.getElementById('loadRow').remove();
+    addMsg('assistant', 'Error: ' + e.message + '\n\nCheck your API key via ⚙️');
+  }
+  loading = false;
+}
+
+document.getElementById('chatInput').addEventListener('input', function() {
+  document.getElementById('sendBtn').className = this.value.trim() ? 'sendbtn on' : 'sendbtn off';
+});
+
+function showKeyModal() { document.getElementById('keyModal').classList.remove('hidden'); setTimeout(()=>document.getElementById('keyInput').focus(),100); }
+function hideKeyModal() { document.getElementById('keyModal').classList.add('hidden'); }
+function doSaveKey() {
+  const k = document.getElementById('keyInput').value.trim();
+  if (!k) return;
+  apiKey = k; S.set('pm-key', k); hideKeyModal();
+  document.getElementById('chatInput').placeholder = 'Ask anything about your rehab...';
+  document.getElementById('chatMsgs').innerHTML = '';
+  msgs = [];
+  addMsg('assistant', 'Gemini key saved! ✓\n\nI\'m ready. Ask me anything about your tennis elbow rehab, exercises, or when you can get back to padel.');
+}
+document.getElementById('keyInput').addEventListener('keydown', e => { if(e.key==='Enter') doSaveKey(); });
+</script>
+</body>
+</html>
